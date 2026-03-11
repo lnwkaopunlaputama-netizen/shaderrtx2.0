@@ -1,0 +1,107 @@
+-- [[ EXYNOS AAA v4.2.1: PURE GRAPHICS ]] --
+-- Style: Blox Fruit RTX Night (Balanced Edition)
+-- Status: No Hub Loader (Graphics Only)
+
+local Lighting = game:GetService("Lighting")
+local Terrain = workspace.Terrain
+local RunService = game:GetService("RunService")
+local CoreGui = game:GetService("CoreGui")
+
+-- [ PHASE 1: FORCE AAA GRAPHICS ] --
+pcall(function() if setfpscap then setfpscap(120) end end)
+pcall(function() settings().Rendering.QualityLevel = Enum.QualityLevel.Level21 end)
+pcall(function() settings().Rendering.EagerBulkExecution = true end)
+Terrain.WaterReflectance = 1
+Terrain.WaterTransparency = 0.6
+
+-- [ PHASE 2: ADVANCED FPS COUNTER ] --
+if CoreGui:FindFirstChild("EXYNOS_HUD") then CoreGui:FindFirstChild("EXYNOS_HUD"):Destroy() end
+local ScreenGui = Instance.new("ScreenGui", CoreGui)
+ScreenGui.Name = "EXYNOS_HUD"
+ScreenGui.IgnoreGuiInset = true
+ScreenGui.ResetOnSpawn = false
+
+local Frame = Instance.new("Frame", ScreenGui)
+Frame.Size = UDim2.new(0, 130, 0, 70)
+Frame.Position = UDim2.new(0, 10, 0, 50)
+Frame.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+Frame.BackgroundTransparency = 0.35
+Frame.Active, Frame.Draggable = true, true
+Instance.new("UICorner", Frame).CornerRadius = UDim.new(0, 10)
+
+local Stroke = Instance.new("UIStroke", Frame)
+Stroke.Color = Color3.fromRGB(0, 200, 255)
+Stroke.Thickness = 1.2
+Stroke.Transparency = 0.4
+
+local Title = Instance.new("TextLabel", Frame)
+Title.Size, Title.BackgroundTransparency = UDim2.new(1, 0, 0.35, 0), 1
+Title.TextColor3, Title.TextSize, Title.Font = Color3.fromRGB(0, 200, 255), 11, Enum.Font.Code
+Title.Text = "⚡ EXYNOS v4.2 (Pure)"
+
+local FPSLabel = Instance.new("TextLabel", Frame)
+FPSLabel.Size, FPSLabel.Position = UDim2.new(1, 0, 0.4, 0), UDim2.new(0, 0, 0.32, 0)
+FPSLabel.BackgroundTransparency, FPSLabel.TextSize, FPSLabel.Font = 1, 18, Enum.Font.Code
+FPSLabel.Text = "FPS: --"
+
+local StatusLabel = Instance.new("TextLabel", Frame)
+StatusLabel.Size, StatusLabel.Position = UDim2.new(1, 0, 0.3, 0), UDim2.new(0, 0, 0.7, 0)
+StatusLabel.BackgroundTransparency, StatusLabel.TextSize, StatusLabel.Font = 1, 11, Enum.Font.Code
+StatusLabel.Text = "Status: Ready"
+
+local nextUpdate, frameCount = 0, 0
+RunService.RenderStepped:Connect(function(dt)
+    frameCount += 1
+    nextUpdate += dt
+    if nextUpdate >= 0.5 then
+        local fps = math.round(frameCount / nextUpdate)
+        FPSLabel.Text = "FPS: " .. fps
+        FPSLabel.TextColor3 = fps >= 60 and Color3.fromRGB(0, 255, 150) or fps >= 30 and Color3.fromRGB(255, 200, 0) or Color3.fromRGB(255, 60, 60)
+        frameCount, nextUpdate = 0, 0
+    end
+end)
+
+-- [ PHASE 3: LIGHTING RESET & SETUP ] --
+for _, v in pairs(Lighting:GetChildren()) do
+    if v:IsA("PostProcessEffect") or v:IsA("Atmosphere") or v:IsA("Sky") then v:Destroy() end
+end
+
+local Sky = Instance.new("Sky", Lighting)
+Sky.SunTextureId, Sky.MoonTextureId = "rbxassetid://151165214", "rbxassetid://6444320592"
+Sky.StarCount, Sky.CelestialBodiesShown = 8000, true
+
+local Atmosphere = Instance.new("Atmosphere", Lighting)
+Atmosphere.Density, Atmosphere.Color = 0.38, Color3.fromRGB(25, 40, 85)
+Atmosphere.Decay, Atmosphere.Glare, Atmosphere.Haze = Color3.fromRGB(15, 20, 45), 0.4, 0.9
+
+local ColorCorrection = Instance.new("ColorCorrectionEffect", Lighting)
+ColorCorrection.Contrast, ColorCorrection.Saturation = 0.3, 0.35
+ColorCorrection.TintColor = Color3.fromRGB(210, 225, 255)
+
+local Bloom = Instance.new("BloomEffect", Lighting)
+Bloom.Intensity, Bloom.Size, Bloom.Threshold = 0.8, 18, 0.5
+
+local DOF = Instance.new("DepthOfFieldEffect", Lighting)
+DOF.FarIntensity, DOF.FocusDistance, DOF.InFocusRadius = 0.35, 35, 20
+
+Lighting.ClockTime, Lighting.Brightness = 21, 1.5
+Lighting.ExposureCompensation, Lighting.OutdoorAmbient = 0.1, Color3.fromRGB(20, 25, 45)
+Lighting.ShadowSoftness = 0.4
+
+-- [ PHASE 4: MATERIAL & YIELD (Mobile Safe) ] --
+task.spawn(function()
+    local count = 0
+    for _, v in pairs(game:GetDescendants()) do
+        count += 1
+        if count % 100 == 0 then task.wait() end
+        if v:IsA("BasePart") or v:IsA("MeshPart") then
+            v.CastShadow = true
+            if v.Material == Enum.Material.Concrete or v.Material == Enum.Material.SmoothPlastic or v.Material == Enum.Material.Cobblestone then
+                v.Reflectance = 0.3 -- Wet Floor
+            end
+        end
+    end
+    StatusLabel.Text = "◉ SHADER ACTIVE"
+end)
+
+print("EXYNOS AAA v4.2.1 Pure: Operational ✓")
